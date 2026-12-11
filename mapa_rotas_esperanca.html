@@ -16,7 +16,7 @@
             <meta name="viewport" content="width=device-width,
                 initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
             <style>
-                #map_fe01b8ce13337a0f7635f3e92fa2e22c {
+                #map_ede90e4242e840a65d1cefe89bfc3b7d {
                     position: relative;
                     width: 100.0vw;
                     height: 100.0vh;
@@ -263,7 +263,8 @@
     
     <div style="position: fixed; bottom: 30px; left: 30px; z-index: 9999;
                 background: white; padding: 10px 14px; border: 1px solid #999;
-                border-radius: 6px; font-family: sans-serif; font-size: 12px;">
+                border-radius: 6px; font-family: sans-serif; font-size: 12px;
+                box-shadow: 0 1px 6px rgba(0,0,0,0.25);">
       <b>Coleta Seletiva - Esperança/PB</b><br>
       <span style="color:#2ca02c;">&#9632;</span> Rota do Algoritmo Genético (a melhor)<br>
       <span style="color:#d62728;">&#9632;</span> Rota do Vizinho Mais Próximo (a simples)<br>
@@ -272,14 +273,67 @@
     </div>
     
     
-            <div class="folium-map" id="map_fe01b8ce13337a0f7635f3e92fa2e22c" ></div>
+    <div id="painel-rotas" style="position: fixed; top: 12px; right: 12px;
+                z-index: 9999; background: white; padding: 10px 12px;
+                border: 1px solid #999; border-radius: 8px;
+                font-family: sans-serif; font-size: 12px; width: 250px;
+                box-shadow: 0 1px 6px rgba(0,0,0,0.3);">
+      <b style="font-size:13px;">Alternar rota no mapa</b>
+      <span style="color:#666;">(clique para ver uma rota por vez)</span>
+      <button id="btn-rota-ga" onclick="alternarRotas('ga')"
+              style="display:block; width:100%; margin-top:6px; padding:7px 9px; border:1px solid #bbb; border-radius:5px; cursor:pointer; font-family:sans-serif; font-size:12px; text-align:left; background:#f4f4f4; color:#222;">🟢 Apenas Algoritmo Genético (7.20 km)</button>
+      <button id="btn-rota-nn" onclick="alternarRotas('nn')"
+              style="display:block; width:100%; margin-top:6px; padding:7px 9px; border:1px solid #bbb; border-radius:5px; cursor:pointer; font-family:sans-serif; font-size:12px; text-align:left; background:#f4f4f4; color:#222;">🔴 Apenas Vizinho Mais Próximo (8.49 km)</button>
+      <button id="btn-rota-ambas" onclick="alternarRotas('ambas')"
+              style="display:block; width:100%; margin-top:6px; padding:7px 9px; border:1px solid #bbb; border-radius:5px; cursor:pointer; font-family:sans-serif; font-size:12px; text-align:left; background:#f4f4f4; color:#222; background:#333 !important; color:#fff !important; font-weight:bold;">🔄 Mostrar Ambas (comparar)</button>
+    </div>
+
+    <script>
+      function alternarRotas(modo) {
+        if (typeof map_ede90e4242e840a65d1cefe89bfc3b7d === 'undefined') { return; }
+        var mapa = map_ede90e4242e840a65d1cefe89bfc3b7d;
+        var camadaGA = feature_group_6b398398e14888dd583be70d432b5a73;
+        var camadaNN = feature_group_820c45788ac6b4231166c4e1797ca42a;
+
+        function mostrar(camada, visivel) {
+          if (visivel) {
+            if (!mapa.hasLayer(camada)) { mapa.addLayer(camada); }
+          } else {
+            if (mapa.hasLayer(camada)) { mapa.removeLayer(camada); }
+          }
+        }
+
+        // Os marcadores (garagem e pontos) ficam FORA dessas camadas,
+        // por isso continuam sempre visíveis.
+        mostrar(camadaGA, modo === 'ga' || modo === 'ambas');
+        mostrar(camadaNN, modo === 'nn' || modo === 'ambas');
+
+        var ids = {ga: 'btn-rota-ga', nn: 'btn-rota-nn', ambas: 'btn-rota-ambas'};
+        for (var chave in ids) {
+          var botao = document.getElementById(ids[chave]);
+          if (!botao) { continue; }
+          if (chave === modo) {
+            botao.style.background = '#333';
+            botao.style.color = '#fff';
+            botao.style.fontWeight = 'bold';
+          } else {
+            botao.style.background = '#f4f4f4';
+            botao.style.color = '#222';
+            botao.style.fontWeight = 'normal';
+          }
+        }
+      }
+    </script>
+    
+    
+            <div class="folium-map" id="map_ede90e4242e840a65d1cefe89bfc3b7d" ></div>
         
 </body>
 <script>
     
     
-            var map_fe01b8ce13337a0f7635f3e92fa2e22c = L.map(
-                "map_fe01b8ce13337a0f7635f3e92fa2e22c",
+            var map_ede90e4242e840a65d1cefe89bfc3b7d = L.map(
+                "map_ede90e4242e840a65d1cefe89bfc3b7d",
                 {
                     center: [-7.02661875, -35.86128125],
                     crs: L.CRS.EPSG3857,
@@ -291,13 +345,13 @@
 
                 }
             );
-            L.control.scale().addTo(map_fe01b8ce13337a0f7635f3e92fa2e22c);
+            L.control.scale().addTo(map_ede90e4242e840a65d1cefe89bfc3b7d);
 
             
 
         
     
-            var tile_layer_c95f45b8dbce83212c10f6168492e200 = L.tileLayer(
+            var tile_layer_eacb60681a92ba10e6259ae5c1a0801d = L.tileLayer(
                 "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
                 {
   "minZoom": 0,
@@ -314,17 +368,17 @@
             );
         
     
-            tile_layer_c95f45b8dbce83212c10f6168492e200.addTo(map_fe01b8ce13337a0f7635f3e92fa2e22c);
+            tile_layer_eacb60681a92ba10e6259ae5c1a0801d.addTo(map_ede90e4242e840a65d1cefe89bfc3b7d);
         
     
-            var marker_52e9aeba37cc0fc4412418fb1aea7d1e = L.marker(
+            var marker_7a7aafa472bb1a8e77db05803227c054 = L.marker(
                 [-7.0235, -35.8612],
                 {
 }
-            ).addTo(map_fe01b8ce13337a0f7635f3e92fa2e22c);
+            ).addTo(map_ede90e4242e840a65d1cefe89bfc3b7d);
         
     
-            var icon_dac5c7cedc842afdd6cd09c504bb924e = L.AwesomeMarkers.icon(
+            var icon_66a8562c0a9783ee11802914e9c7e571 = L.AwesomeMarkers.icon(
                 {
   "markerColor": "red",
   "iconColor": "white",
@@ -335,24 +389,24 @@
             );
         
     
-        var popup_d4187039b648836bf7973d126c60358b = L.popup({
+        var popup_08aff7098ff02964eac06129b5df26df = L.popup({
   "maxWidth": 260,
 });
 
         
             
-                var html_65887ab1e48f07ead6f00322f672542f = $(`<div id="html_65887ab1e48f07ead6f00322f672542f" style="width: 100.0%; height: 100.0%;"><b>GARAGEM (início e fim)</b><br>Garagem Municipal / Sec. de Obras</div>`)[0];
-                popup_d4187039b648836bf7973d126c60358b.setContent(html_65887ab1e48f07ead6f00322f672542f);
+                var html_949de17bb07ef89b5ecde46c8dcd050f = $(`<div id="html_949de17bb07ef89b5ecde46c8dcd050f" style="width: 100.0%; height: 100.0%;"><b>GARAGEM (início e fim)</b><br>Garagem Municipal / Sec. de Obras</div>`)[0];
+                popup_08aff7098ff02964eac06129b5df26df.setContent(html_949de17bb07ef89b5ecde46c8dcd050f);
             
         
 
-        marker_52e9aeba37cc0fc4412418fb1aea7d1e.bindPopup(popup_d4187039b648836bf7973d126c60358b)
+        marker_7a7aafa472bb1a8e77db05803227c054.bindPopup(popup_08aff7098ff02964eac06129b5df26df)
         ;
 
         
     
     
-            marker_52e9aeba37cc0fc4412418fb1aea7d1e.bindTooltip(
+            marker_7a7aafa472bb1a8e77db05803227c054.bindTooltip(
                 `<div>
                      Garagem - início/fim da rota
                  </div>`,
@@ -363,7 +417,7 @@
         
     
                 {
-                    const element = marker_52e9aeba37cc0fc4412418fb1aea7d1e.getElement();
+                    const element = marker_7a7aafa472bb1a8e77db05803227c054.getElement();
                     if (element) {
                         element.style.width = "";
                         element.style.height = "";
@@ -371,33 +425,33 @@
                         element.style.marginTop = "";
                     }
                 }
-                marker_52e9aeba37cc0fc4412418fb1aea7d1e.setIcon(icon_dac5c7cedc842afdd6cd09c504bb924e);
+                marker_7a7aafa472bb1a8e77db05803227c054.setIcon(icon_66a8562c0a9783ee11802914e9c7e571);
             
     
-            var circle_marker_138cb31947b13db9b4f032283b107bd2 = L.circleMarker(
+            var circle_marker_a888e7a0e12ef87f29ea93c30bea9558 = L.circleMarker(
                 [-7.0268, -35.8645],
                 {"bubblingMouseEvents": true, "color": "#1f77b4", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(map_fe01b8ce13337a0f7635f3e92fa2e22c);
+            ).addTo(map_ede90e4242e840a65d1cefe89bfc3b7d);
         
     
-        var popup_4f80001051ffb9b55ca791c442a125cf = L.popup({
+        var popup_072d42b7dafc001ad9b5d7e4896a38cb = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_73a2559412890d558e23c26f678fd677 = $(`<div id="html_73a2559412890d558e23c26f678fd677" style="width: 100.0%; height: 100.0%;"><b>IFPB Campus Esperanca</b><br>Bairro: Centro<br>Lat: -7.0268 | Lon: -35.8645</div>`)[0];
-                popup_4f80001051ffb9b55ca791c442a125cf.setContent(html_73a2559412890d558e23c26f678fd677);
+                var html_35672e249286f70a8088403ff220db03 = $(`<div id="html_35672e249286f70a8088403ff220db03" style="width: 100.0%; height: 100.0%;"><b>IFPB Campus Esperanca</b><br>Bairro: Centro<br>Lat: -7.0268 | Lon: -35.8645</div>`)[0];
+                popup_072d42b7dafc001ad9b5d7e4896a38cb.setContent(html_35672e249286f70a8088403ff220db03);
             
         
 
-        circle_marker_138cb31947b13db9b4f032283b107bd2.bindPopup(popup_4f80001051ffb9b55ca791c442a125cf)
+        circle_marker_a888e7a0e12ef87f29ea93c30bea9558.bindPopup(popup_072d42b7dafc001ad9b5d7e4896a38cb)
         ;
 
         
     
     
-            circle_marker_138cb31947b13db9b4f032283b107bd2.bindTooltip(
+            circle_marker_a888e7a0e12ef87f29ea93c30bea9558.bindTooltip(
                 `<div>
                      Ponto 01 - IFPB Campus Esperanca
                  </div>`,
@@ -407,30 +461,30 @@
             );
         
     
-            var circle_marker_c285feb47eab09861357a802e7777bf0 = L.circleMarker(
+            var circle_marker_ffebacdca7cc413157362d5358234840 = L.circleMarker(
                 [-7.0245, -35.8598],
                 {"bubblingMouseEvents": true, "color": "#1f77b4", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(map_fe01b8ce13337a0f7635f3e92fa2e22c);
+            ).addTo(map_ede90e4242e840a65d1cefe89bfc3b7d);
         
     
-        var popup_e6978b5f39c95acffea08089ef6598b1 = L.popup({
+        var popup_2acb7964c629156403775aede9ee4102 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_52346acd12e6216cad47ea4f51d41fbf = $(`<div id="html_52346acd12e6216cad47ea4f51d41fbf" style="width: 100.0%; height: 100.0%;"><b>Mercado Publico Municipal</b><br>Bairro: Centro<br>Lat: -7.0245 | Lon: -35.8598</div>`)[0];
-                popup_e6978b5f39c95acffea08089ef6598b1.setContent(html_52346acd12e6216cad47ea4f51d41fbf);
+                var html_fb94c6bc4d29e6fcdd96341d8b2d3944 = $(`<div id="html_fb94c6bc4d29e6fcdd96341d8b2d3944" style="width: 100.0%; height: 100.0%;"><b>Mercado Publico Municipal</b><br>Bairro: Centro<br>Lat: -7.0245 | Lon: -35.8598</div>`)[0];
+                popup_2acb7964c629156403775aede9ee4102.setContent(html_fb94c6bc4d29e6fcdd96341d8b2d3944);
             
         
 
-        circle_marker_c285feb47eab09861357a802e7777bf0.bindPopup(popup_e6978b5f39c95acffea08089ef6598b1)
+        circle_marker_ffebacdca7cc413157362d5358234840.bindPopup(popup_2acb7964c629156403775aede9ee4102)
         ;
 
         
     
     
-            circle_marker_c285feb47eab09861357a802e7777bf0.bindTooltip(
+            circle_marker_ffebacdca7cc413157362d5358234840.bindTooltip(
                 `<div>
                      Ponto 02 - Mercado Publico Municipal
                  </div>`,
@@ -440,30 +494,30 @@
             );
         
     
-            var circle_marker_d581ba3ec4f2bdbfaf93ebf91c30acd2 = L.circleMarker(
+            var circle_marker_79d49b2b323ec2024cc991d2e620146c = L.circleMarker(
                 [-7.0231, -35.8605],
                 {"bubblingMouseEvents": true, "color": "#1f77b4", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(map_fe01b8ce13337a0f7635f3e92fa2e22c);
+            ).addTo(map_ede90e4242e840a65d1cefe89bfc3b7d);
         
     
-        var popup_eb7d9d82824f8f63dc18599187948519 = L.popup({
+        var popup_14f323d5157894dc53bb6d2efaa521aa = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_b678aeb0c820480d75ac120e2e6a392f = $(`<div id="html_b678aeb0c820480d75ac120e2e6a392f" style="width: 100.0%; height: 100.0%;"><b>Praca da Cultura / Igreja Matriz</b><br>Bairro: Centro<br>Lat: -7.0231 | Lon: -35.8605</div>`)[0];
-                popup_eb7d9d82824f8f63dc18599187948519.setContent(html_b678aeb0c820480d75ac120e2e6a392f);
+                var html_c935e2070a8cd4773c0b27451bb3a908 = $(`<div id="html_c935e2070a8cd4773c0b27451bb3a908" style="width: 100.0%; height: 100.0%;"><b>Praca da Cultura / Igreja Matriz</b><br>Bairro: Centro<br>Lat: -7.0231 | Lon: -35.8605</div>`)[0];
+                popup_14f323d5157894dc53bb6d2efaa521aa.setContent(html_c935e2070a8cd4773c0b27451bb3a908);
             
         
 
-        circle_marker_d581ba3ec4f2bdbfaf93ebf91c30acd2.bindPopup(popup_eb7d9d82824f8f63dc18599187948519)
+        circle_marker_79d49b2b323ec2024cc991d2e620146c.bindPopup(popup_14f323d5157894dc53bb6d2efaa521aa)
         ;
 
         
     
     
-            circle_marker_d581ba3ec4f2bdbfaf93ebf91c30acd2.bindTooltip(
+            circle_marker_79d49b2b323ec2024cc991d2e620146c.bindTooltip(
                 `<div>
                      Ponto 03 - Praca da Cultura / Igreja Matriz
                  </div>`,
@@ -473,30 +527,30 @@
             );
         
     
-            var circle_marker_949faa683d21f1248f9f2a1c95484436 = L.circleMarker(
+            var circle_marker_65ee41d6f2588c720f272341562b4611 = L.circleMarker(
                 [-7.028, -35.857],
                 {"bubblingMouseEvents": true, "color": "#1f77b4", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(map_fe01b8ce13337a0f7635f3e92fa2e22c);
+            ).addTo(map_ede90e4242e840a65d1cefe89bfc3b7d);
         
     
-        var popup_432d47571e0b29efcec12dbf932e2f3e = L.popup({
+        var popup_ad2d129fab9e0ad4ab1eaba989e6bc9e = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_fc573da8b4196b2c287a8b7c97115018 = $(`<div id="html_fc573da8b4196b2c287a8b7c97115018" style="width: 100.0%; height: 100.0%;"><b>Hospital Municipal de Esperanca</b><br>Bairro: Centro<br>Lat: -7.0280 | Lon: -35.8570</div>`)[0];
-                popup_432d47571e0b29efcec12dbf932e2f3e.setContent(html_fc573da8b4196b2c287a8b7c97115018);
+                var html_5f228cac2ba5dab27783c606429eb36b = $(`<div id="html_5f228cac2ba5dab27783c606429eb36b" style="width: 100.0%; height: 100.0%;"><b>Hospital Municipal de Esperanca</b><br>Bairro: Centro<br>Lat: -7.0280 | Lon: -35.8570</div>`)[0];
+                popup_ad2d129fab9e0ad4ab1eaba989e6bc9e.setContent(html_5f228cac2ba5dab27783c606429eb36b);
             
         
 
-        circle_marker_949faa683d21f1248f9f2a1c95484436.bindPopup(popup_432d47571e0b29efcec12dbf932e2f3e)
+        circle_marker_65ee41d6f2588c720f272341562b4611.bindPopup(popup_ad2d129fab9e0ad4ab1eaba989e6bc9e)
         ;
 
         
     
     
-            circle_marker_949faa683d21f1248f9f2a1c95484436.bindTooltip(
+            circle_marker_65ee41d6f2588c720f272341562b4611.bindTooltip(
                 `<div>
                      Ponto 04 - Hospital Municipal de Esperanca
                  </div>`,
@@ -506,30 +560,30 @@
             );
         
     
-            var circle_marker_78b2720680bfaa93c28e58f7d9f66597 = L.circleMarker(
+            var circle_marker_205fb0472f2b455d72b20d087d371244 = L.circleMarker(
                 [-7.021, -35.855],
                 {"bubblingMouseEvents": true, "color": "#1f77b4", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(map_fe01b8ce13337a0f7635f3e92fa2e22c);
+            ).addTo(map_ede90e4242e840a65d1cefe89bfc3b7d);
         
     
-        var popup_706613a37a0423a697fb103b5aa65919 = L.popup({
+        var popup_54ae9516bc9fadee6cbd0341e5e7901d = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_0b5ed6cdb0f1404eab64084027a5685b = $(`<div id="html_0b5ed6cdb0f1404eab64084027a5685b" style="width: 100.0%; height: 100.0%;"><b>UBS do Bairro Novo</b><br>Bairro: Bairro Novo<br>Lat: -7.0210 | Lon: -35.8550</div>`)[0];
-                popup_706613a37a0423a697fb103b5aa65919.setContent(html_0b5ed6cdb0f1404eab64084027a5685b);
+                var html_d239740625593fbea6fd4f3ecac6f23a = $(`<div id="html_d239740625593fbea6fd4f3ecac6f23a" style="width: 100.0%; height: 100.0%;"><b>UBS do Bairro Novo</b><br>Bairro: Bairro Novo<br>Lat: -7.0210 | Lon: -35.8550</div>`)[0];
+                popup_54ae9516bc9fadee6cbd0341e5e7901d.setContent(html_d239740625593fbea6fd4f3ecac6f23a);
             
         
 
-        circle_marker_78b2720680bfaa93c28e58f7d9f66597.bindPopup(popup_706613a37a0423a697fb103b5aa65919)
+        circle_marker_205fb0472f2b455d72b20d087d371244.bindPopup(popup_54ae9516bc9fadee6cbd0341e5e7901d)
         ;
 
         
     
     
-            circle_marker_78b2720680bfaa93c28e58f7d9f66597.bindTooltip(
+            circle_marker_205fb0472f2b455d72b20d087d371244.bindTooltip(
                 `<div>
                      Ponto 05 - UBS do Bairro Novo
                  </div>`,
@@ -539,30 +593,30 @@
             );
         
     
-            var circle_marker_9b3a01924265192514904dc60b87e4a9 = L.circleMarker(
+            var circle_marker_d9f53290d1f180b93b8fb28a0350e728 = L.circleMarker(
                 [-7.031, -35.864],
                 {"bubblingMouseEvents": true, "color": "#1f77b4", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(map_fe01b8ce13337a0f7635f3e92fa2e22c);
+            ).addTo(map_ede90e4242e840a65d1cefe89bfc3b7d);
         
     
-        var popup_2e064fec38d3ea7f58d315d6b56fab67 = L.popup({
+        var popup_c2ac848207cddabebea0fb1e8603765f = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_882cb70f738c241ea8e28bdaf5de01d6 = $(`<div id="html_882cb70f738c241ea8e28bdaf5de01d6" style="width: 100.0%; height: 100.0%;"><b>Escola Municipal B. Bela Vista</b><br>Bairro: Bela Vista<br>Lat: -7.0310 | Lon: -35.8640</div>`)[0];
-                popup_2e064fec38d3ea7f58d315d6b56fab67.setContent(html_882cb70f738c241ea8e28bdaf5de01d6);
+                var html_62142462de033541792fd0feb93f9ab2 = $(`<div id="html_62142462de033541792fd0feb93f9ab2" style="width: 100.0%; height: 100.0%;"><b>Escola Municipal B. Bela Vista</b><br>Bairro: Bela Vista<br>Lat: -7.0310 | Lon: -35.8640</div>`)[0];
+                popup_c2ac848207cddabebea0fb1e8603765f.setContent(html_62142462de033541792fd0feb93f9ab2);
             
         
 
-        circle_marker_9b3a01924265192514904dc60b87e4a9.bindPopup(popup_2e064fec38d3ea7f58d315d6b56fab67)
+        circle_marker_d9f53290d1f180b93b8fb28a0350e728.bindPopup(popup_c2ac848207cddabebea0fb1e8603765f)
         ;
 
         
     
     
-            circle_marker_9b3a01924265192514904dc60b87e4a9.bindTooltip(
+            circle_marker_d9f53290d1f180b93b8fb28a0350e728.bindTooltip(
                 `<div>
                      Ponto 06 - Escola Municipal B. Bela Vista
                  </div>`,
@@ -572,30 +626,30 @@
             );
         
     
-            var circle_marker_81dc8a53a27adb0b53c2f11da934b8ba = L.circleMarker(
+            var circle_marker_203d3cd743c1ed044ca7ac5e13233703 = L.circleMarker(
                 [-7.0205, -35.867],
                 {"bubblingMouseEvents": true, "color": "#1f77b4", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(map_fe01b8ce13337a0f7635f3e92fa2e22c);
+            ).addTo(map_ede90e4242e840a65d1cefe89bfc3b7d);
         
     
-        var popup_a522e198f6f5898abe0bba41a51bdda1 = L.popup({
+        var popup_be3daa194e58e89ef121fe3d8b117aee = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_756fb37d5848247fa4a4e35b1054f63d = $(`<div id="html_756fb37d5848247fa4a4e35b1054f63d" style="width: 100.0%; height: 100.0%;"><b>Ponto de Coleta Caixa d'Agua</b><br>Bairro: Caixa d'Agua<br>Lat: -7.0205 | Lon: -35.8670</div>`)[0];
-                popup_a522e198f6f5898abe0bba41a51bdda1.setContent(html_756fb37d5848247fa4a4e35b1054f63d);
+                var html_cf94e3c9c35e906c58d7773df2a3fc6a = $(`<div id="html_cf94e3c9c35e906c58d7773df2a3fc6a" style="width: 100.0%; height: 100.0%;"><b>Ponto de Coleta Caixa d'Agua</b><br>Bairro: Caixa d'Agua<br>Lat: -7.0205 | Lon: -35.8670</div>`)[0];
+                popup_be3daa194e58e89ef121fe3d8b117aee.setContent(html_cf94e3c9c35e906c58d7773df2a3fc6a);
             
         
 
-        circle_marker_81dc8a53a27adb0b53c2f11da934b8ba.bindPopup(popup_a522e198f6f5898abe0bba41a51bdda1)
+        circle_marker_203d3cd743c1ed044ca7ac5e13233703.bindPopup(popup_be3daa194e58e89ef121fe3d8b117aee)
         ;
 
         
     
     
-            circle_marker_81dc8a53a27adb0b53c2f11da934b8ba.bindTooltip(
+            circle_marker_203d3cd743c1ed044ca7ac5e13233703.bindTooltip(
                 `<div>
                      Ponto 07 - Ponto de Coleta Caixa d'Agua
                  </div>`,
@@ -605,30 +659,30 @@
             );
         
     
-            var circle_marker_0906d22637996132bb22045e4e15ee93 = L.circleMarker(
+            var circle_marker_70514be8f639132c3985e7b99b5d7822 = L.circleMarker(
                 [-7.0335, -35.858],
                 {"bubblingMouseEvents": true, "color": "#1f77b4", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(map_fe01b8ce13337a0f7635f3e92fa2e22c);
+            ).addTo(map_ede90e4242e840a65d1cefe89bfc3b7d);
         
     
-        var popup_d857374cb5d8903b80014d3f1e8fe0b3 = L.popup({
+        var popup_6c47433b67ce661a62b43b6c232595a2 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_28619868825c06948a6acd423b09d28b = $(`<div id="html_28619868825c06948a6acd423b09d28b" style="width: 100.0%; height: 100.0%;"><b>Praca do Bairro Sao Miguel</b><br>Bairro: Sao Miguel<br>Lat: -7.0335 | Lon: -35.8580</div>`)[0];
-                popup_d857374cb5d8903b80014d3f1e8fe0b3.setContent(html_28619868825c06948a6acd423b09d28b);
+                var html_06499527ff40a068ce6b6d32229e0e40 = $(`<div id="html_06499527ff40a068ce6b6d32229e0e40" style="width: 100.0%; height: 100.0%;"><b>Praca do Bairro Sao Miguel</b><br>Bairro: Sao Miguel<br>Lat: -7.0335 | Lon: -35.8580</div>`)[0];
+                popup_6c47433b67ce661a62b43b6c232595a2.setContent(html_06499527ff40a068ce6b6d32229e0e40);
             
         
 
-        circle_marker_0906d22637996132bb22045e4e15ee93.bindPopup(popup_d857374cb5d8903b80014d3f1e8fe0b3)
+        circle_marker_70514be8f639132c3985e7b99b5d7822.bindPopup(popup_6c47433b67ce661a62b43b6c232595a2)
         ;
 
         
     
     
-            circle_marker_0906d22637996132bb22045e4e15ee93.bindTooltip(
+            circle_marker_70514be8f639132c3985e7b99b5d7822.bindTooltip(
                 `<div>
                      Ponto 08 - Praca do Bairro Sao Miguel
                  </div>`,
@@ -638,30 +692,30 @@
             );
         
     
-            var circle_marker_d2fde5f21a70fb2cb431ea4009206be4 = L.circleMarker(
+            var circle_marker_96347d2f9fe7535c1487c86d30ed990e = L.circleMarker(
                 [-7.0295, -35.8695],
                 {"bubblingMouseEvents": true, "color": "#1f77b4", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(map_fe01b8ce13337a0f7635f3e92fa2e22c);
+            ).addTo(map_ede90e4242e840a65d1cefe89bfc3b7d);
         
     
-        var popup_f56e7871a59351f8b134db4ec444fb6e = L.popup({
+        var popup_ce630f7f3dbf519dba9d28105262dff9 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_0a46e8f0ab2cbb2d633dd2ef577e4dfb = $(`<div id="html_0a46e8f0ab2cbb2d633dd2ef577e4dfb" style="width: 100.0%; height: 100.0%;"><b>Ginasio Poliesportivo Municipal</b><br>Bairro: Centro<br>Lat: -7.0295 | Lon: -35.8695</div>`)[0];
-                popup_f56e7871a59351f8b134db4ec444fb6e.setContent(html_0a46e8f0ab2cbb2d633dd2ef577e4dfb);
+                var html_ef9bf9ddd6c2689d25a816f97de2f75b = $(`<div id="html_ef9bf9ddd6c2689d25a816f97de2f75b" style="width: 100.0%; height: 100.0%;"><b>Ginasio Poliesportivo Municipal</b><br>Bairro: Centro<br>Lat: -7.0295 | Lon: -35.8695</div>`)[0];
+                popup_ce630f7f3dbf519dba9d28105262dff9.setContent(html_ef9bf9ddd6c2689d25a816f97de2f75b);
             
         
 
-        circle_marker_d2fde5f21a70fb2cb431ea4009206be4.bindPopup(popup_f56e7871a59351f8b134db4ec444fb6e)
+        circle_marker_96347d2f9fe7535c1487c86d30ed990e.bindPopup(popup_ce630f7f3dbf519dba9d28105262dff9)
         ;
 
         
     
     
-            circle_marker_d2fde5f21a70fb2cb431ea4009206be4.bindTooltip(
+            circle_marker_96347d2f9fe7535c1487c86d30ed990e.bindTooltip(
                 `<div>
                      Ponto 09 - Ginasio Poliesportivo Municipal
                  </div>`,
@@ -671,30 +725,30 @@
             );
         
     
-            var circle_marker_2c7e4e3e6fe9f9b6416228a8eecff1a4 = L.circleMarker(
+            var circle_marker_9366886e6dd4d780ed300793ee0f4e0e = L.circleMarker(
                 [-7.022, -35.863],
                 {"bubblingMouseEvents": true, "color": "#1f77b4", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(map_fe01b8ce13337a0f7635f3e92fa2e22c);
+            ).addTo(map_ede90e4242e840a65d1cefe89bfc3b7d);
         
     
-        var popup_993c8ab0e20f5655dc485b90f7c6ef92 = L.popup({
+        var popup_fd6cd34a6fe0f9d55c8702931a7b5396 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_e92693c9f1c217838048c950efde426a = $(`<div id="html_e92693c9f1c217838048c950efde426a" style="width: 100.0%; height: 100.0%;"><b>Terminal Rodoviario de Esperanca</b><br>Bairro: Centro<br>Lat: -7.0220 | Lon: -35.8630</div>`)[0];
-                popup_993c8ab0e20f5655dc485b90f7c6ef92.setContent(html_e92693c9f1c217838048c950efde426a);
+                var html_0ef6c845bd5225d4c833dd75687dd2ca = $(`<div id="html_0ef6c845bd5225d4c833dd75687dd2ca" style="width: 100.0%; height: 100.0%;"><b>Terminal Rodoviario de Esperanca</b><br>Bairro: Centro<br>Lat: -7.0220 | Lon: -35.8630</div>`)[0];
+                popup_fd6cd34a6fe0f9d55c8702931a7b5396.setContent(html_0ef6c845bd5225d4c833dd75687dd2ca);
             
         
 
-        circle_marker_2c7e4e3e6fe9f9b6416228a8eecff1a4.bindPopup(popup_993c8ab0e20f5655dc485b90f7c6ef92)
+        circle_marker_9366886e6dd4d780ed300793ee0f4e0e.bindPopup(popup_fd6cd34a6fe0f9d55c8702931a7b5396)
         ;
 
         
     
     
-            circle_marker_2c7e4e3e6fe9f9b6416228a8eecff1a4.bindTooltip(
+            circle_marker_9366886e6dd4d780ed300793ee0f4e0e.bindTooltip(
                 `<div>
                      Ponto 10 - Terminal Rodoviario de Esperanca
                  </div>`,
@@ -704,30 +758,30 @@
             );
         
     
-            var circle_marker_f29464ee2c59d62674349e339eed43f7 = L.circleMarker(
+            var circle_marker_c586030146ad78201787c9cd608a9666 = L.circleMarker(
                 [-7.024, -35.8585],
                 {"bubblingMouseEvents": true, "color": "#1f77b4", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(map_fe01b8ce13337a0f7635f3e92fa2e22c);
+            ).addTo(map_ede90e4242e840a65d1cefe89bfc3b7d);
         
     
-        var popup_e5f8987a2f3a47454bd1ef86be734ee9 = L.popup({
+        var popup_0880d1b5b2b654560454ebf531d82bc7 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_b1556c9ed2cf3de9d5c4694e0732b0f1 = $(`<div id="html_b1556c9ed2cf3de9d5c4694e0732b0f1" style="width: 100.0%; height: 100.0%;"><b>Escola Estadual do Centro</b><br>Bairro: Centro<br>Lat: -7.0240 | Lon: -35.8585</div>`)[0];
-                popup_e5f8987a2f3a47454bd1ef86be734ee9.setContent(html_b1556c9ed2cf3de9d5c4694e0732b0f1);
+                var html_716994f6d12a454b0f8ee06fb16e4e10 = $(`<div id="html_716994f6d12a454b0f8ee06fb16e4e10" style="width: 100.0%; height: 100.0%;"><b>Escola Estadual do Centro</b><br>Bairro: Centro<br>Lat: -7.0240 | Lon: -35.8585</div>`)[0];
+                popup_0880d1b5b2b654560454ebf531d82bc7.setContent(html_716994f6d12a454b0f8ee06fb16e4e10);
             
         
 
-        circle_marker_f29464ee2c59d62674349e339eed43f7.bindPopup(popup_e5f8987a2f3a47454bd1ef86be734ee9)
+        circle_marker_c586030146ad78201787c9cd608a9666.bindPopup(popup_0880d1b5b2b654560454ebf531d82bc7)
         ;
 
         
     
     
-            circle_marker_f29464ee2c59d62674349e339eed43f7.bindTooltip(
+            circle_marker_c586030146ad78201787c9cd608a9666.bindTooltip(
                 `<div>
                      Ponto 11 - Escola Estadual do Centro
                  </div>`,
@@ -737,30 +791,30 @@
             );
         
     
-            var circle_marker_c0595371131d0f51dc029fe1db15172c = L.circleMarker(
+            var circle_marker_ced12ba3eb7c426cb0513b51349e1376 = L.circleMarker(
                 [-7.0355, -35.8655],
                 {"bubblingMouseEvents": true, "color": "#1f77b4", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(map_fe01b8ce13337a0f7635f3e92fa2e22c);
+            ).addTo(map_ede90e4242e840a65d1cefe89bfc3b7d);
         
     
-        var popup_3e654793fcf64b296072d93384d3a799 = L.popup({
+        var popup_e12d689e603bbd017d2fb31b4743c76e = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_c8af8b2895057ea4337c04ab6b29a968 = $(`<div id="html_c8af8b2895057ea4337c04ab6b29a968" style="width: 100.0%; height: 100.0%;"><b>PEV Bairro Palmeira</b><br>Bairro: Palmeira<br>Lat: -7.0355 | Lon: -35.8655</div>`)[0];
-                popup_3e654793fcf64b296072d93384d3a799.setContent(html_c8af8b2895057ea4337c04ab6b29a968);
+                var html_aada8d62137343749a564167c1de5775 = $(`<div id="html_aada8d62137343749a564167c1de5775" style="width: 100.0%; height: 100.0%;"><b>PEV Bairro Palmeira</b><br>Bairro: Palmeira<br>Lat: -7.0355 | Lon: -35.8655</div>`)[0];
+                popup_e12d689e603bbd017d2fb31b4743c76e.setContent(html_aada8d62137343749a564167c1de5775);
             
         
 
-        circle_marker_c0595371131d0f51dc029fe1db15172c.bindPopup(popup_3e654793fcf64b296072d93384d3a799)
+        circle_marker_ced12ba3eb7c426cb0513b51349e1376.bindPopup(popup_e12d689e603bbd017d2fb31b4743c76e)
         ;
 
         
     
     
-            circle_marker_c0595371131d0f51dc029fe1db15172c.bindTooltip(
+            circle_marker_ced12ba3eb7c426cb0513b51349e1376.bindTooltip(
                 `<div>
                      Ponto 12 - PEV Bairro Palmeira
                  </div>`,
@@ -770,30 +824,30 @@
             );
         
     
-            var circle_marker_f0d37b7cf8bc4fdaae4c130602779a5f = L.circleMarker(
+            var circle_marker_ca5c38a1cc945d458f987f1c69bb535b = L.circleMarker(
                 [-7.037, -35.861],
                 {"bubblingMouseEvents": true, "color": "#1f77b4", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(map_fe01b8ce13337a0f7635f3e92fa2e22c);
+            ).addTo(map_ede90e4242e840a65d1cefe89bfc3b7d);
         
     
-        var popup_0d090efa0c05dc48ee245aaa603cf246 = L.popup({
+        var popup_7e2764a11c4a0757e01fbdaf2ba3cbf9 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_3a06b6e85155de6443bbc0409fb5d751 = $(`<div id="html_3a06b6e85155de6443bbc0409fb5d751" style="width: 100.0%; height: 100.0%;"><b>Cemiterio Municipal</b><br>Bairro: Sao Miguel<br>Lat: -7.0370 | Lon: -35.8610</div>`)[0];
-                popup_0d090efa0c05dc48ee245aaa603cf246.setContent(html_3a06b6e85155de6443bbc0409fb5d751);
+                var html_80c01768fcaecdea95f6029e964cd2ea = $(`<div id="html_80c01768fcaecdea95f6029e964cd2ea" style="width: 100.0%; height: 100.0%;"><b>Cemiterio Municipal</b><br>Bairro: Sao Miguel<br>Lat: -7.0370 | Lon: -35.8610</div>`)[0];
+                popup_7e2764a11c4a0757e01fbdaf2ba3cbf9.setContent(html_80c01768fcaecdea95f6029e964cd2ea);
             
         
 
-        circle_marker_f0d37b7cf8bc4fdaae4c130602779a5f.bindPopup(popup_0d090efa0c05dc48ee245aaa603cf246)
+        circle_marker_ca5c38a1cc945d458f987f1c69bb535b.bindPopup(popup_7e2764a11c4a0757e01fbdaf2ba3cbf9)
         ;
 
         
     
     
-            circle_marker_f0d37b7cf8bc4fdaae4c130602779a5f.bindTooltip(
+            circle_marker_ca5c38a1cc945d458f987f1c69bb535b.bindTooltip(
                 `<div>
                      Ponto 13 - Cemiterio Municipal
                  </div>`,
@@ -803,30 +857,30 @@
             );
         
     
-            var circle_marker_d8f971d118f854631e40b1ffefb3adf5 = L.circleMarker(
+            var circle_marker_a3cc5166cfb5dcfce769aaa9b7071800 = L.circleMarker(
                 [-7.0205, -35.8535],
                 {"bubblingMouseEvents": true, "color": "#1f77b4", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(map_fe01b8ce13337a0f7635f3e92fa2e22c);
+            ).addTo(map_ede90e4242e840a65d1cefe89bfc3b7d);
         
     
-        var popup_aa112e1048278bdcae76ba88ab2ead37 = L.popup({
+        var popup_5a9fbb410ea6b82a6b0fa317ce302f4c = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_a8b5e7fdc87dcaf9b015aab837b57a1b = $(`<div id="html_a8b5e7fdc87dcaf9b015aab837b57a1b" style="width: 100.0%; height: 100.0%;"><b>UBS Familiar Bairro Novo</b><br>Bairro: Bairro Novo<br>Lat: -7.0205 | Lon: -35.8535</div>`)[0];
-                popup_aa112e1048278bdcae76ba88ab2ead37.setContent(html_a8b5e7fdc87dcaf9b015aab837b57a1b);
+                var html_6f07f84e70e7d5b9d7a58ae56a569b0d = $(`<div id="html_6f07f84e70e7d5b9d7a58ae56a569b0d" style="width: 100.0%; height: 100.0%;"><b>UBS Familiar Bairro Novo</b><br>Bairro: Bairro Novo<br>Lat: -7.0205 | Lon: -35.8535</div>`)[0];
+                popup_5a9fbb410ea6b82a6b0fa317ce302f4c.setContent(html_6f07f84e70e7d5b9d7a58ae56a569b0d);
             
         
 
-        circle_marker_d8f971d118f854631e40b1ffefb3adf5.bindPopup(popup_aa112e1048278bdcae76ba88ab2ead37)
+        circle_marker_a3cc5166cfb5dcfce769aaa9b7071800.bindPopup(popup_5a9fbb410ea6b82a6b0fa317ce302f4c)
         ;
 
         
     
     
-            circle_marker_d8f971d118f854631e40b1ffefb3adf5.bindTooltip(
+            circle_marker_a3cc5166cfb5dcfce769aaa9b7071800.bindTooltip(
                 `<div>
                      Ponto 14 - UBS Familiar Bairro Novo
                  </div>`,
@@ -836,30 +890,30 @@
             );
         
     
-            var circle_marker_d7934cc72ef49be27f639e8de49cf9cf = L.circleMarker(
+            var circle_marker_4e845d1938701073171c17f7b266cf63 = L.circleMarker(
                 [-7.0255, -35.8625],
                 {"bubblingMouseEvents": true, "color": "#1f77b4", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(map_fe01b8ce13337a0f7635f3e92fa2e22c);
+            ).addTo(map_ede90e4242e840a65d1cefe89bfc3b7d);
         
     
-        var popup_5885fc17aeebdadd97c49f29b5396616 = L.popup({
+        var popup_0865ae570dc46dcfc09b3c7ffe7ed138 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_6d12dca76ab440e71fec47f2dde89f21 = $(`<div id="html_6d12dca76ab440e71fec47f2dde89f21" style="width: 100.0%; height: 100.0%;"><b>Camara Municipal / Centro Cultural</b><br>Bairro: Centro<br>Lat: -7.0255 | Lon: -35.8625</div>`)[0];
-                popup_5885fc17aeebdadd97c49f29b5396616.setContent(html_6d12dca76ab440e71fec47f2dde89f21);
+                var html_e4b111d2fdb407d5fcb829a5b839c790 = $(`<div id="html_e4b111d2fdb407d5fcb829a5b839c790" style="width: 100.0%; height: 100.0%;"><b>Camara Municipal / Centro Cultural</b><br>Bairro: Centro<br>Lat: -7.0255 | Lon: -35.8625</div>`)[0];
+                popup_0865ae570dc46dcfc09b3c7ffe7ed138.setContent(html_e4b111d2fdb407d5fcb829a5b839c790);
             
         
 
-        circle_marker_d7934cc72ef49be27f639e8de49cf9cf.bindPopup(popup_5885fc17aeebdadd97c49f29b5396616)
+        circle_marker_4e845d1938701073171c17f7b266cf63.bindPopup(popup_0865ae570dc46dcfc09b3c7ffe7ed138)
         ;
 
         
     
     
-            circle_marker_d7934cc72ef49be27f639e8de49cf9cf.bindTooltip(
+            circle_marker_4e845d1938701073171c17f7b266cf63.bindTooltip(
                 `<div>
                      Ponto 15 - Camara Municipal / Centro Cultural
                  </div>`,
@@ -869,13 +923,19 @@
             );
         
     
-            var poly_line_f4631d0add36ec1c37e54ec15a2d3dec = L.polyline(
-                [[-7.0268, -35.8645], [-7.0295, -35.8695], [-7.031, -35.864], [-7.0355, -35.8655], [-7.037, -35.861], [-7.0335, -35.858], [-7.028, -35.857], [-7.0205, -35.8535], [-7.021, -35.855], [-7.024, -35.8585], [-7.0245, -35.8598], [-7.0231, -35.8605], [-7.0235, -35.8612], [-7.022, -35.863], [-7.0205, -35.867], [-7.0255, -35.8625], [-7.0268, -35.8645]],
-                {"bubblingMouseEvents": true, "color": "#2ca02c", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#2ca02c", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.9, "smoothFactor": 1.0, "stroke": true, "weight": 4.0}
-            ).addTo(map_fe01b8ce13337a0f7635f3e92fa2e22c);
+            var feature_group_6b398398e14888dd583be70d432b5a73 = L.featureGroup(
+                {
+}
+            );
         
     
-            poly_line_f4631d0add36ec1c37e54ec15a2d3dec.bindTooltip(
+            var poly_line_340d7f3db80d4a780f0f7ff06eac12b6 = L.polyline(
+                [[-7.0268, -35.8645], [-7.0295, -35.8695], [-7.031, -35.864], [-7.0355, -35.8655], [-7.037, -35.861], [-7.0335, -35.858], [-7.028, -35.857], [-7.0205, -35.8535], [-7.021, -35.855], [-7.024, -35.8585], [-7.0245, -35.8598], [-7.0231, -35.8605], [-7.0235, -35.8612], [-7.022, -35.863], [-7.0205, -35.867], [-7.0255, -35.8625], [-7.0268, -35.8645]],
+                {"bubblingMouseEvents": true, "color": "#2ca02c", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#2ca02c", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.9, "smoothFactor": 1.0, "stroke": true, "weight": 4.0}
+            ).addTo(feature_group_6b398398e14888dd583be70d432b5a73);
+        
+    
+            poly_line_340d7f3db80d4a780f0f7ff06eac12b6.bindTooltip(
                 `<div>
                      Rota do Algoritmo Genético (a melhor)
                  </div>`,
@@ -885,13 +945,22 @@
             );
         
     
-            var poly_line_35dd602e40d5cc160532e7059c3c3962 = L.polyline(
-                [[-7.0235, -35.8612], [-7.0231, -35.8605], [-7.0245, -35.8598], [-7.024, -35.8585], [-7.0255, -35.8625], [-7.0268, -35.8645], [-7.031, -35.864], [-7.0355, -35.8655], [-7.037, -35.861], [-7.0335, -35.858], [-7.028, -35.857], [-7.021, -35.855], [-7.0205, -35.8535], [-7.022, -35.863], [-7.0205, -35.867], [-7.0295, -35.8695], [-7.0235, -35.8612]],
-                {"bubblingMouseEvents": true, "color": "#d62728", "dashArray": "8 6", "dashOffset": null, "fill": false, "fillColor": "#d62728", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.75, "smoothFactor": 1.0, "stroke": true, "weight": 2.5}
-            ).addTo(map_fe01b8ce13337a0f7635f3e92fa2e22c);
+            feature_group_6b398398e14888dd583be70d432b5a73.addTo(map_ede90e4242e840a65d1cefe89bfc3b7d);
         
     
-            poly_line_35dd602e40d5cc160532e7059c3c3962.bindTooltip(
+            var feature_group_820c45788ac6b4231166c4e1797ca42a = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var poly_line_02c4bf7a41961953516dca1bd7f73fd7 = L.polyline(
+                [[-7.0235, -35.8612], [-7.0231, -35.8605], [-7.0245, -35.8598], [-7.024, -35.8585], [-7.0255, -35.8625], [-7.0268, -35.8645], [-7.031, -35.864], [-7.0355, -35.8655], [-7.037, -35.861], [-7.0335, -35.858], [-7.028, -35.857], [-7.021, -35.855], [-7.0205, -35.8535], [-7.022, -35.863], [-7.0205, -35.867], [-7.0295, -35.8695], [-7.0235, -35.8612]],
+                {"bubblingMouseEvents": true, "color": "#d62728", "dashArray": "8 6", "dashOffset": null, "fill": false, "fillColor": "#d62728", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.75, "smoothFactor": 1.0, "stroke": true, "weight": 2.5}
+            ).addTo(feature_group_820c45788ac6b4231166c4e1797ca42a);
+        
+    
+            poly_line_02c4bf7a41961953516dca1bd7f73fd7.bindTooltip(
                 `<div>
                      Rota do Vizinho Mais Próximo (a simples)
                  </div>`,
@@ -899,6 +968,9 @@
   "sticky": true,
 }
             );
+        
+    
+            feature_group_820c45788ac6b4231166c4e1797ca42a.addTo(map_ede90e4242e840a65d1cefe89bfc3b7d);
         
 </script>
 </html>

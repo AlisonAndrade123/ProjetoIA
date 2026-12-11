@@ -31,6 +31,11 @@
      · Mostra tudo na tela (em linguagem simples)
      · mapa_rotas_esperanca.html      -> mapa com as 2 rotas (abrir no navegador)
        (sempre salvo dentro desta pasta, independentemente de onde rodar)
+       -> no canto superior direito há BOTÕES para alternar a rota exibida:
+          [🟢] só a rota do Algoritmo Genético
+          [🔴] só a rota do Vizinho Mais Próximo
+          [🔄] as duas juntas (para comparar)
+          Os marcadores (garagem e pontos) ficam sempre visíveis.
 
   AUTORIA: Alison Andrade Alves; José Arthur de Araújo Almeida
   Instituto Federal de Educação, Ciência e Tecnologia da Paraíba (IFPB)
@@ -294,7 +299,7 @@ def mutacao_inversao(ind: np.ndarray, rng: np.random.Generator) -> np.ndarray:
 
     Pega um trecho da rota e VIRA DE TRÁS PARA FRENTE.
     Isso desfaz os cruzamentos tipo "X" que a rota tinha (como desembaraçar
-    um fio). É o mesmo princípio do famoso algoritmo 2-opt.
+    um fio).
 
     Ex.: [0, 1, 2, 3, 4] -> inverte do 2 ao 4 -> [0, 1, 4, 3, 2]
     """
@@ -415,7 +420,9 @@ def algoritmo_genetico(dist: np.ndarray, cfg: ConfigGA,
 # 5. O ARQUIVO DE SAÍDA (mapa interativo)
 # =============================================================================
 def gerar_mapa_interativo(pontos: List[PontoColeta], tour_ga: np.ndarray,
-                          tour_nn: np.ndarray) -> None:
+                          tour_nn: np.ndarray,
+                          dist_ga: float | None = None,
+                          dist_nn: float | None = None) -> None:
     """
     Monta o MAPA INTERATIVO (igual um Google Maps da rota).
 
@@ -428,6 +435,15 @@ def gerar_mapa_interativo(pontos: List[PontoColeta], tour_ga: np.ndarray,
       · Bolinhas azuis = os 16 pontos de coleta;
       · Linha VERDE = rota do Algoritmo Genético (a boa);
       · Linha VERMELHA tracejada = rota da busca gulosa (a pior).
+
+    As duas rotas ficam em CAMADAS INDEPENDENTES (folium.FeatureGroup) e um
+    painel de botões no canto superior direito liga/desliga cada uma sem
+    recarregar a página:
+      · 🟢 só o Algoritmo Genético;
+      · 🔴 só o Vizinho Mais Próximo;
+      · 🔄 as duas (comparação lado a lado).
+    Os marcadores (garagem + pontos) NÃO entram nessas camadas: eles ficam
+    sempre visíveis, independente da rota escolhida.
 
     Dá para arrastar, dar zoom e clicar nos pontos para ver o nome!
     """
@@ -464,24 +480,51 @@ def gerar_mapa_interativo(pontos: List[PontoColeta], tour_ga: np.ndarray,
             tooltip=f"Ponto {i:02d} - {p.nome}",
         ).add_to(mapa)
 
-    # --- Linha VERDE: rota do Algoritmo Genético (a boa) ---
+    # --- CAMADA 1 (verde): rota do Algoritmo Genético (a boa) ---
     coords_ga = [[pontos[i].latitude, pontos[i].longitude] for i in tour_ga]
     coords_ga.append(coords_ga[0])  # fecha o circuito (volta para a garagem)
+    camada_ga = folium.FeatureGroup(name="Rota do Algoritmo Genético (verde)",
+                                    show=True)
     folium.PolyLine(coords_ga, color="#2ca02c", weight=4.0, opacity=0.9,
-                    tooltip="Rota do Algoritmo Genético (a melhor)").add_to(mapa)
+                    tooltip="Rota do Algoritmo Genético (a melhor)").add_to(camada_ga)
+    camada_ga.add_to(mapa)
 
-    # --- Linha VERMELHA tracejada: rota do Vizinho Mais Próximo (a pior) ---
+    # --- CAMADA 2 (vermelha): rota do Vizinho Mais Próximo (a pior) ---
     coords_nn = [[pontos[i].latitude, pontos[i].longitude] for i in tour_nn]
     coords_nn.append(coords_nn[0])
+    camada_nn = folium.FeatureGroup(name="Rota do Vizinho Mais Próximo (vermelha)",
+                                    show=True)
     folium.PolyLine(coords_nn, color="#d62728", weight=2.5, opacity=0.75,
                     dash_array="8 6",
-                    tooltip="Rota do Vizinho Mais Próximo (a simples)").add_to(mapa)
+                    tooltip="Rota do Vizinho Mais Próximo (a simples)").add_to(camada_nn)
+    camada_nn.add_to(mapa)
+
+    # Nomes das variáveis JS geradas pelo folium (mapa + as 2 camadas).
+    # São lidos agora em Python e injetados no JavaScript do painel.
+    nome_js_mapa = mapa.get_name()
+    nome_js_ga = camada_ga.get_name()
+    nome_js_nn = camada_nn.get_name()
+
+    # --- Rótulos dos botões (com a distância, quando conhecida) ---
+    rotulo_ga = "🟢 Apenas Algoritmo Genético"
+    rotulo_nn = "🔴 Apenas Vizinho Mais Próximo"
+    if dist_ga is not None:
+        rotulo_ga += f" ({dist_ga:.2f} km)"
+    if dist_nn is not None:
+        rotulo_nn += f" ({dist_nn:.2f} km)"
+
+    estilo_botao = ("display:block; width:100%; margin-top:6px; padding:7px 9px; "
+                    "border:1px solid #bbb; border-radius:5px; cursor:pointer; "
+                    "font-family:sans-serif; font-size:12px; text-align:left; "
+                    "background:#f4f4f4; color:#222;")
+    estilo_ativo = "background:#333 !important; color:#fff !important; font-weight:bold;"
 
     # --- Caixinha de legenda ---
-    legenda = """
+    legenda = f"""
     <div style="position: fixed; bottom: 30px; left: 30px; z-index: 9999;
                 background: white; padding: 10px 14px; border: 1px solid #999;
-                border-radius: 6px; font-family: sans-serif; font-size: 12px;">
+                border-radius: 6px; font-family: sans-serif; font-size: 12px;
+                box-shadow: 0 1px 6px rgba(0,0,0,0.25);">
       <b>Coleta Seletiva - Esperança/PB</b><br>
       <span style="color:#2ca02c;">&#9632;</span> Rota do Algoritmo Genético (a melhor)<br>
       <span style="color:#d62728;">&#9632;</span> Rota do Vizinho Mais Próximo (a simples)<br>
@@ -491,8 +534,68 @@ def gerar_mapa_interativo(pontos: List[PontoColeta], tour_ga: np.ndarray,
     """
     mapa.get_root().html.add_child(folium.Element(legenda))
 
+    # --- PAINEL DE BOTÕES: alterna qual rota aparece no mapa ---
+    # O JavaScript abaixo só roda no CLIQUE, quando o mapa e as camadas já
+    # existem; por isso dá para usar direto as variáveis geradas pelo folium.
+    painel = f"""
+    <div id="painel-rotas" style="position: fixed; top: 12px; right: 12px;
+                z-index: 9999; background: white; padding: 10px 12px;
+                border: 1px solid #999; border-radius: 8px;
+                font-family: sans-serif; font-size: 12px; width: 250px;
+                box-shadow: 0 1px 6px rgba(0,0,0,0.3);">
+      <b style="font-size:13px;">Alternar rota no mapa</b>
+      <span style="color:#666;">(clique para ver uma rota por vez)</span>
+      <button id="btn-rota-ga" onclick="alternarRotas('ga')"
+              style="{estilo_botao}">{rotulo_ga}</button>
+      <button id="btn-rota-nn" onclick="alternarRotas('nn')"
+              style="{estilo_botao}">{rotulo_nn}</button>
+      <button id="btn-rota-ambas" onclick="alternarRotas('ambas')"
+              style="{estilo_botao} {estilo_ativo}">🔄 Mostrar Ambas (comparar)</button>
+    </div>
+
+    <script>
+      function alternarRotas(modo) {{
+        if (typeof {nome_js_mapa} === 'undefined') {{ return; }}
+        var mapa = {nome_js_mapa};
+        var camadaGA = {nome_js_ga};
+        var camadaNN = {nome_js_nn};
+
+        function mostrar(camada, visivel) {{
+          if (visivel) {{
+            if (!mapa.hasLayer(camada)) {{ mapa.addLayer(camada); }}
+          }} else {{
+            if (mapa.hasLayer(camada)) {{ mapa.removeLayer(camada); }}
+          }}
+        }}
+
+        // Os marcadores (garagem e pontos) ficam FORA dessas camadas,
+        // por isso continuam sempre visíveis.
+        mostrar(camadaGA, modo === 'ga' || modo === 'ambas');
+        mostrar(camadaNN, modo === 'nn' || modo === 'ambas');
+
+        var ids = {{ga: 'btn-rota-ga', nn: 'btn-rota-nn', ambas: 'btn-rota-ambas'}};
+        for (var chave in ids) {{
+          var botao = document.getElementById(ids[chave]);
+          if (!botao) {{ continue; }}
+          if (chave === modo) {{
+            botao.style.background = '#333';
+            botao.style.color = '#fff';
+            botao.style.fontWeight = 'bold';
+          }} else {{
+            botao.style.background = '#f4f4f4';
+            botao.style.color = '#222';
+            botao.style.fontWeight = 'normal';
+          }}
+        }}
+      }}
+    </script>
+    """
+    mapa.get_root().html.add_child(folium.Element(painel))
+
     mapa.save(str(caminho_mapa))
     print(f"   [OK] Mapa interativo salvo em: {caminho_mapa}")
+    print("        -> abra no navegador e use os botões do canto superior direito")
+    print("           para alternar entre as rotas (verde / vermelha / ambas).")
 
 
 # =============================================================================
@@ -635,7 +738,8 @@ def main() -> None:
     # ---------------------------------------------------------------------
     # 6.6 Gera o arquivo de saída (mapa interativo)
     # ---------------------------------------------------------------------
-    gerar_mapa_interativo(pontos, tour_ga, tour_nn)
+    gerar_mapa_interativo(pontos, tour_ga, tour_nn,
+                          dist_ga=dist_ga, dist_nn=dist_nn)
 
 
 if __name__ == "__main__":
